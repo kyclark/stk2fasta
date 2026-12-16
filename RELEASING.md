@@ -109,4 +109,7 @@ remake it.
 - **Publishing succeeded but the GitHub release or a binary failed**:
   re-run the failed jobs.
 - **Publishing by hand**: `cargo publish` still works from a clean
-  checkout of the tag, with your own crates.io token.
+  checkout of the tag, with your own crates.io token. The publish job
+  skips a version that is already on crates.io, so re-running the
+  release afterward (`gh run rerun <run-id> --failed`) still makes the
+  GitHub release.
