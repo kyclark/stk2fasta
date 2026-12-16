@@ -2,7 +2,7 @@
 name = "stk2fasta"
 version = "0.1.0"
 edition = "2021"
-authors = ["Ken Youens-Clark <kyclark@arizona.edu>"]
+authors = ["Ken Youens-Clark <kyclark@gmail.com>"]
 readme = "README.md"
 description = "Split Stockholm multiple sequence alignments (e.g., Dfam seeds) into FASTA"
 license = "BSD-3-Clause"

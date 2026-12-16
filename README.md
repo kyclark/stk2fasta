@@ -91,4 +91,4 @@ Cf `make run` for an example.
 
 ## Author
 
-Ken Youens-Clark <kyclark@arizona.edu>
+Ken Youens-Clark <kyclark@gmail.com>
