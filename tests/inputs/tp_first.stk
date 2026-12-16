@@ -1,0 +1,10 @@
+# STOCKHOLM 1.0
+#=GF TP    LTR
+#=GF ID    Late_id
+seq1    ACGT
+//
+# STOCKHOLM 1.0
+#=GF ID    Other
+#=GF TP    SINE
+seq2    GGCC
+//

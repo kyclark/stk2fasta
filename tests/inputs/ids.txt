@@ -1,0 +1,6 @@
+# families to keep
+charlie1-l_tua
+
+  Chompy-2b-tua  
+Chompy-2b-tua
+Missing_one

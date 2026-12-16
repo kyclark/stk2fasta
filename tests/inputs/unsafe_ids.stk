@@ -1,0 +1,12 @@
+# STOCKHOLM 1.0
+#=GF ID    ../evil
+seq1    AC..GT
+//
+# STOCKHOLM 1.0
+#=GF ID    ..
+seq2    GGCC
+//
+# STOCKHOLM 1.0
+#=GF ID    a/b
+seq3    TTAA
+//
