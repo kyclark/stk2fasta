@@ -16,7 +16,7 @@ macOS, or Windows from the
 
 ```
 $ cargo run -- -h
-Split Stockholm format into FASTA
+Split Stockholm multiple sequence alignments (e.g., Dfam seeds) into FASTA
 
 Usage: stk2fasta [OPTIONS] [FILENAME]
 
@@ -39,10 +39,22 @@ Options:
 
 ## Examples
 
-Write one FASTA file per family into `out/` (gzipped input is detected automatically):
+Write one FASTA file per family into `out/`, named from each record's
+`#=GF ID`. Input can be plain or gzipped (detected from the file's
+contents) and is read from STDIN when no file is given. Input in
+ISO-8859 (Latin-1) is read without errors.
 
 ```
 $ stk2fasta Dfam_curatedonly.stk.gz
+$ gzip -dc Dfam_curatedonly.stk.gz | stk2fasta -o families
+```
+
+Gaps (`.` or `-` in the alignment) are written as `-`. Use `-n` to remove
+them and get the unaligned sequences, and `-z` to gzip the output files
+(`ID.fa.gz`):
+
+```
+$ stk2fasta -n -z -o families Dfam.stk.gz
 ```
 
 Keep only hAT transposons, writing everything to STDOUT wrapped at 60 columns:
