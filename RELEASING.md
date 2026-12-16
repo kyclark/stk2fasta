@@ -40,7 +40,7 @@ crates.io accepts a short-lived token from GitHub for this repository
 and workflow only. On crates.io, open stk2fasta → Settings → Trusted
 Publishing, and add a GitHub publisher with:
 
-- Repository owner: `TravisWheelerLab`
+- Repository owner: `kyclark`
 - Repository name: `stk2fasta`
 - Workflow filename: `release.yml`
 - Environment: `release`
@@ -65,7 +65,7 @@ this entry is updated.
    ```
    Or make the version bump in a pull request, merge it, and then tag
    `main`.
-5. Watch the run at https://github.com/TravisWheelerLab/stk2fasta/actions (or
+5. Watch the run at https://github.com/kyclark/stk2fasta/actions (or
    `gh run list`). When it succeeds, https://crates.io/crates/stk2fasta shows
    the new version, and the GitHub release has four binaries attached.
 6. Check what users get: `cargo install stk2fasta` and `stk2fasta --version`.

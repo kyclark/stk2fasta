@@ -6,7 +6,7 @@ authors = ["Ken Youens-Clark <kyclark@arizona.edu>"]
 readme = "README.md"
 description = "Split Stockholm multiple sequence alignments (e.g., Dfam seeds) into FASTA"
 license = "BSD-3-Clause"
-repository = "https://github.com/TravisWheelerLab/stk2fasta"
+repository = "https://github.com/kyclark/stk2fasta"
 categories = ["command-line-utilities", "science"]
 keywords = ["stockholm", "fasta", "alignment", "bioinformatics", "dfam"]
 
