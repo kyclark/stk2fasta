@@ -1,5 +1,19 @@
 # Split Stockholm format into FASTA
 
+## Install
+
+With Cargo:
+
+```
+$ cargo install stk2fasta
+```
+
+Or, without a Rust toolchain, download a prebuilt binary for Linux,
+macOS, or Windows from the
+[GitHub releases](https://github.com/TravisWheelerLab/stk2fasta/releases).
+
+## Usage
+
 ```
 $ cargo run -- -h
 Split Stockholm format into FASTA

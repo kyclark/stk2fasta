@@ -2,6 +2,13 @@
 name = "stk2fasta"
 version = "0.1.0"
 edition = "2021"
+authors = ["Ken Youens-Clark <kyclark@arizona.edu>"]
+readme = "README.md"
+description = "Split Stockholm multiple sequence alignments (e.g., Dfam seeds) into FASTA"
+license = "BSD-3-Clause"
+repository = "https://github.com/TravisWheelerLab/stk2fasta"
+categories = ["command-line-utilities", "science"]
+keywords = ["stockholm", "fasta", "alignment", "bioinformatics", "dfam"]
 
 [dependencies]
 anyhow = "1.0.95"

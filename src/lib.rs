@@ -294,7 +294,8 @@ fn build_regex(patt: &str) -> Result<Regex, regex::Error> {
 // --------------------------------------------------
 /// Parse "FIELD~REGEX" or "FIELD=VALUE"; "=" is an exact match
 fn parse_condition(cond: &str) -> Result<Condition> {
-    let bad = || anyhow!("Invalid --where \"{cond}\": expected FIELD~REGEX or FIELD=VALUE");
+    let bad =
+        || anyhow!("Invalid --where \"{cond}\": expected FIELD~REGEX or FIELD=VALUE");
     let pos = cond.find(['~', '=']).ok_or_else(bad)?;
     let (field, rest) = cond.split_at(pos);
     let field = field.trim();
@@ -307,7 +308,8 @@ fn parse_condition(cond: &str) -> Result<Condition> {
     } else {
         value.to_string()
     };
-    let regex = build_regex(&patt).map_err(|e| anyhow!("Invalid --where \"{cond}\": {e}"))?;
+    let regex =
+        build_regex(&patt).map_err(|e| anyhow!("Invalid --where \"{cond}\": {e}"))?;
     Ok(Condition {
         field: field.to_uppercase(),
         test: Test::Regex(regex),
@@ -422,7 +424,12 @@ impl Writer {
 
 // --------------------------------------------------
 /// Write one FASTA record, wrapping the sequence at `width` (0 = no wrap)
-fn write_fasta(out: &mut impl Write, header: &str, seq: &str, width: usize) -> Result<()> {
+fn write_fasta(
+    out: &mut impl Write,
+    header: &str,
+    seq: &str,
+    width: usize,
+) -> Result<()> {
     writeln!(out, ">{header}")?;
     if width == 0 || seq.len() <= width {
         writeln!(out, "{seq}")?;

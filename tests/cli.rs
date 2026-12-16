@@ -3,11 +3,7 @@ use assert_cmd::Command;
 use flate2::read::MultiGzDecoder;
 use pretty_assertions::assert_eq;
 use rand::{distr::Alphanumeric, Rng};
-use std::{
-    fs,
-    io::Read,
-    path::Path,
-};
+use std::{fs, io::Read, path::Path};
 use tempfile::tempdir;
 
 const PRG: &str = "stk2fasta";
@@ -31,7 +27,7 @@ fn dies_invalid_file() -> Result<()> {
     assert!(!output.status.success());
 
     let err = String::from_utf8(output.stderr)?;
-    assert_eq!(err, format!("{bad}: No such file or directory (os error 2)\n"));
+    assert_not_found(&err, &bad);
     Ok(())
 }
 
@@ -64,7 +60,10 @@ fn dies_missing_id_at_eof() -> Result<()> {
     assert!(!output.status.success());
 
     let err = String::from_utf8(output.stderr)?;
-    assert_eq!(err, format!("{NO_ID_EOF_STK}: final record has no '#=GF ID'\n"));
+    assert_eq!(
+        err,
+        format!("{NO_ID_EOF_STK}: final record has no '#=GF ID'\n")
+    );
     Ok(())
 }
 
@@ -73,7 +72,13 @@ fn dies_missing_id_at_eof() -> Result<()> {
 fn dies_bad_regex() -> Result<()> {
     let outdir = tempdir()?;
     let output = Command::cargo_bin(PRG)?
-        .args(["-o", &outdir.path().display().to_string(), "-f", "(", VALID_STK])
+        .args([
+            "-o",
+            &outdir.path().display().to_string(),
+            "-f",
+            "(",
+            VALID_STK,
+        ])
         .output()
         .expect("fail");
     assert!(!output.status.success());
@@ -117,7 +122,13 @@ fn filter_regex_class() -> Result<()> {
 fn filter_no_match() -> Result<()> {
     let outdir = tempdir()?;
     let output = Command::cargo_bin(PRG)?
-        .args(["-o", &outdir.path().display().to_string(), "-f", "nomatch", VALID_STK])
+        .args([
+            "-o",
+            &outdir.path().display().to_string(),
+            "-f",
+            "nomatch",
+            VALID_STK,
+        ])
         .output()
         .expect("fail");
     assert!(output.status.success());
@@ -177,7 +188,11 @@ fn duplicate_ids() -> Result<()> {
     assert!(output.status.success());
     assert_eq!(
         out_files(outdir.path())?,
-        &["Charlie1-L_tua.fa", "Charlie1-L_tua_2.fa", "Chompy-2b-tua.fa"]
+        &[
+            "Charlie1-L_tua.fa",
+            "Charlie1-L_tua_2.fa",
+            "Chompy-2b-tua.fa"
+        ]
     );
 
     // Both copies of the repeated record hold the full output
@@ -239,7 +254,8 @@ fn gzip_output() -> Result<()> {
     assert_eq!(out_files(outdir.path())?, names);
     for family in FAMILIES {
         let actual = gunzip(&outdir.path().join(format!("{family}.fa.gz")))?;
-        let expected = fs::read_to_string(format!("tests/expected/gapped/{family}.fa"))?;
+        let expected =
+            fs::read_to_string(format!("tests/expected/gapped/{family}.fa"))?;
         assert_eq!(actual, expected);
     }
     Ok(())
@@ -306,7 +322,13 @@ fn single_filtered() -> Result<()> {
 fn wrap_width() -> Result<()> {
     let outdir = tempdir()?;
     let output = Command::cargo_bin(PRG)?
-        .args(["-w", "60", "-o", &outdir.path().display().to_string(), VALID_STK])
+        .args([
+            "-w",
+            "60",
+            "-o",
+            &outdir.path().display().to_string(),
+            VALID_STK,
+        ])
         .output()
         .expect("fail");
     assert!(output.status.success());
@@ -320,7 +342,8 @@ fn wrap_width() -> Result<()> {
             .all(|l| !l.is_empty() && l.len() <= 60));
 
         // Joining the wrapped lines gives back the unwrapped output
-        let expected = fs::read_to_string(Path::new("tests/expected/gapped").join(&name))?;
+        let expected =
+            fs::read_to_string(Path::new("tests/expected/gapped").join(&name))?;
         assert_eq!(unwrap_fasta(&actual), unwrap_fasta(&expected));
         assert_ne!(actual, expected);
     }
@@ -332,7 +355,13 @@ fn wrap_width() -> Result<()> {
 fn wrap_wider_than_sequence() -> Result<()> {
     let outdir = tempdir()?;
     let output = Command::cargo_bin(PRG)?
-        .args(["-w", "100000", "-o", &outdir.path().display().to_string(), VALID_STK])
+        .args([
+            "-w",
+            "100000",
+            "-o",
+            &outdir.path().display().to_string(),
+            VALID_STK,
+        ])
         .output()
         .expect("fail");
     assert!(output.status.success());
@@ -393,7 +422,12 @@ fn where_case_insensitive() -> Result<()> {
 #[test]
 fn where_same_field_is_or() -> Result<()> {
     filter_run(
-        &["--where", "TP~hAT", "--where", "TP=Interspersed_Repeat;Unknown"],
+        &[
+            "--where",
+            "TP~hAT",
+            "--where",
+            "TP=Interspersed_Repeat;Unknown",
+        ],
         &["Charlie1-L_tua.fa", "Chompy-2a_tua.fa", "Chompy-2b-tua.fa"],
     )
 }
@@ -401,7 +435,10 @@ fn where_same_field_is_or() -> Result<()> {
 // --------------------------------------------------
 #[test]
 fn where_different_fields_is_and() -> Result<()> {
-    filter_run(&["-f", "2a", "--where", "TP~unknown"], &["Chompy-2a_tua.fa"])?;
+    filter_run(
+        &["-f", "2a", "--where", "TP~unknown"],
+        &["Chompy-2a_tua.fa"],
+    )?;
     filter_run(&["-f", "charlie", "--where", "TP~unknown"], &[])
 }
 
@@ -426,7 +463,12 @@ fn where_missing_field() -> Result<()> {
 fn where_field_before_id() -> Result<()> {
     let outdir = tempdir()?;
     let output = Command::cargo_bin(PRG)?
-        .args(["-o", &outdir.path().display().to_string(), "--where", "TP=LTR"])
+        .args([
+            "-o",
+            &outdir.path().display().to_string(),
+            "--where",
+            "TP=LTR",
+        ])
         .arg(TP_FIRST_STK)
         .output()
         .expect("fail");
@@ -462,7 +504,10 @@ fn dies_bad_where() -> Result<()> {
 
 // --------------------------------------------------
 /// Run on `input` with `extra` args; return (status ok, files, stdout, stderr)
-fn run_with(input: &str, extra: &[&str]) -> Result<(bool, Vec<String>, String, String)> {
+fn run_with(
+    input: &str,
+    extra: &[&str],
+) -> Result<(bool, Vec<String>, String, String)> {
     let outdir = tempdir()?;
     let output = Command::cargo_bin(PRG)?
         .args(["-o", &outdir.path().display().to_string()])
@@ -494,7 +539,8 @@ fn ids_file_reports_missing() -> Result<()> {
     let (ok, _, _, stderr) = run_with(VALID_STK, &["--ids", IDS_TXT])?;
     assert!(ok);
     assert!(
-        stderr.contains("Warning: 1 ID from tests/inputs/ids.txt not found: Missing_one"),
+        stderr
+            .contains("Warning: 1 ID from tests/inputs/ids.txt not found: Missing_one"),
         "{stderr}"
     );
     Ok(())
@@ -518,7 +564,10 @@ fn ids_file_or_filter() -> Result<()> {
 // --------------------------------------------------
 #[test]
 fn ids_file_and_where() -> Result<()> {
-    filter_run(&["--ids", IDS_TXT, "--where", "TP~unknown"], &["Chompy-2b-tua.fa"])
+    filter_run(
+        &["--ids", IDS_TXT, "--where", "TP~unknown"],
+        &["Chompy-2b-tua.fa"],
+    )
 }
 
 // --------------------------------------------------
@@ -527,7 +576,7 @@ fn dies_missing_ids_file() -> Result<()> {
     let bad = gen_bad_file();
     let (ok, _, _, stderr) = run_with(VALID_STK, &["--ids", &bad])?;
     assert!(!ok);
-    assert_eq!(stderr, format!("{bad}: No such file or directory (os error 2)\n"));
+    assert_not_found(&stderr, &bad);
     Ok(())
 }
 
@@ -537,7 +586,10 @@ fn skip_invalid() -> Result<()> {
     let (ok, files, stdout, stderr) = run_with(INVALID_STK, &["--skip-invalid"])?;
     assert!(ok);
     assert_eq!(files, &["Charlie1-L_tua.fa", "Chompy-2b-tua.fa"]);
-    assert!(stdout.contains("inspected 3, took 2, skipped 1."), "{stdout}");
+    assert!(
+        stdout.contains("inspected 3, took 2, skipped 1."),
+        "{stdout}"
+    );
     assert!(stderr.contains(&format!(
         "Warning: {INVALID_STK}: sequence at line 22 appears before '#=GF ID'; skipped record"
     )));
@@ -552,7 +604,10 @@ fn skip_invalid_at_eof() -> Result<()> {
     let (ok, files, stdout, stderr) = run_with(NO_ID_EOF_STK, &["--skip-invalid"])?;
     assert!(ok);
     assert_eq!(files, &["Okay_tua.fa"]);
-    assert!(stdout.contains("inspected 2, took 1, skipped 1."), "{stdout}");
+    assert!(
+        stdout.contains("inspected 2, took 1, skipped 1."),
+        "{stdout}"
+    );
     assert!(stderr.contains("final record has no '#=GF ID'; skipped record"));
     Ok(())
 }
@@ -560,10 +615,14 @@ fn skip_invalid_at_eof() -> Result<()> {
 // --------------------------------------------------
 #[test]
 fn skip_invalid_with_filter() -> Result<()> {
-    let (ok, files, stdout, _) = run_with(INVALID_STK, &["--skip-invalid", "-f", "2b"])?;
+    let (ok, files, stdout, _) =
+        run_with(INVALID_STK, &["--skip-invalid", "-f", "2b"])?;
     assert!(ok);
     assert_eq!(files, &["Chompy-2b-tua.fa"]);
-    assert!(stdout.contains("inspected 3, took 1, skipped 1."), "{stdout}");
+    assert!(
+        stdout.contains("inspected 3, took 1, skipped 1."),
+        "{stdout}"
+    );
     Ok(())
 }
 
@@ -686,6 +745,13 @@ fn unwrap_fasta(text: &str) -> String {
         }
     }
     out
+}
+
+// --------------------------------------------------
+/// The OS's "not found" error for `path`; the wording differs on Windows
+fn assert_not_found(err: &str, path: &str) {
+    assert!(err.starts_with(&format!("{path}: ")), "{err}");
+    assert!(err.ends_with("(os error 2)\n"), "{err}");
 }
 
 // --------------------------------------------------

@@ -1,5 +1,5 @@
 use clap::Parser;
-use stk2fasta::{Args, run};
+use stk2fasta::{run, Args};
 
 fn main() {
     if let Err(e) = run(Args::parse()) {

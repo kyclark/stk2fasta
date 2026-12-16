@@ -51,6 +51,14 @@ One row per record: ID, TP (classification), sequence count, the `**`
 source line, and whether it was kept. Handy for seeing which `TP` values
 exist before choosing `--where` conditions. Can be written while reading.
 
+### Windows-safe file names
+
+IDs are made safe for file names by replacing `/`, `\`, control
+characters, and leading dots. Windows also forbids `: * ? " < > |` and
+reserved names such as `CON` and `NUL`, so an ID containing those would
+fail to write there. Replace them too, on every platform so output names
+don't depend on the OS.
+
 ## Rejected
 
 ### Interleaved (multi-block) Stockholm input
